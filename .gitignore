@@ -1,0 +1,22 @@
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local environment and logs
+.env
+.env.*
+*.log
+
+# No package dependencies are used (Node.js standard library only);
+# ignore an accidental install directory.
+node_modules/
+
+# Local run state and deliverables (default state home is ~/.local/share/harness-radar)
+harness-radar-state.json
+/seen-items.md
+/harness-radar-*.md
+*.lock
+*.tmp
