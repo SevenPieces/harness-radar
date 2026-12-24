@@ -44,102 +44,78 @@ The design and this implementation rely on these assumptions:
 
 ## Requirements
 
-- **Node.js 18** or newer, using only the Node.js standard library (`.mjs` ES modules). There are no package dependencies, no `package.json`, no `node_modules`, and nothing to install.
+- **Agent harness (required for a run):** an agent harness with web fetch and search loads `SKILL.md` and performs the fetching and value judgement. Optionally a human can do the same steps manually and invoke the scripts with a hand-written candidate JSON.
+- **Node.js 18** or newer is needed by the skill's scripts (`.mjs` ES modules, Node.js standard library only). There are no package dependencies, no `package.json`, no `node_modules`, and nothing to install.
 - Network access to public pages is needed at run time to fetch the source pages; reading the resulting digest requires no network.
 - Local persistent storage for the state and outputs: `HARNESS_RADAR_DIR` when set and non-empty, otherwise `~/.local/share/harness-radar` (that is `$HOME/.local/share/harness-radar`).
 - The design document is neutral with respect to platform, language, and implementation. Choosing Node.js standard-library scripts is an implementation **run choice**, recorded in this README and not a mandate of the design.
 
 ## Usage
 
-Run only when the user asks; nothing runs on a schedule. From the skill directory:
+Harness Radar is an agent skill: a **complete run needs an agent harness** (or a human doing the same work). The scripts are only the deterministic back half — they never fetch pages or judge value.
 
-```sh
-node scripts/harness-radar.mjs plan
-node scripts/harness-radar.mjs finalize --candidates <path> [--date YYYY-MM-DD] [--watch-list <path>] [--settings <path>] [--output-dir <path>]
-```
+**Install.** Place the `harness-radar/` directory under your agent harness's skills directory. For DSH that is `~/.dsh/skills/harness-radar/`; the harness discovers `SKILL.md` from there — there is no installer or registration command.
 
-- `plan` is read-only: it computes and prints JSON `{ date, window, caps, settings }` to stdout and writes nothing. On a first run the coverage window uses the 7-day recent lookback; otherwise it starts at the last successful run date and is bounded by the 28-day lookback cap. A long gap reports the applied cap and the uncovered interval (`from` the last run date, `to` the window start date).
-- `finalize` reads the agent-supplied candidate JSON described in `reference/output-contract.md`, validates and merges candidates, applies the caps and value rubric, labels changes, renders the digest, writes the digest first, then advances the state through a temp-file rename, and finally rebuilds the seen-items list. Exit code 0 means success; a non-zero exit code with a diagnostic on stderr means invalid input, and nothing is written.
-- Output directory resolution: `--output-dir` when given, otherwise the `HARNESS_RADAR_DIR` environment variable when set and non-empty, otherwise `$HOME/.local/share/harness-radar`.
-- There is no publish, upload, or remote path; no private notes field is stored; no HTML deliverable is emitted; and the tool never installs, executes, or modifies anything it reports on.
+**Run.** Start a run by asking in your agent session, for example:
 
-To run the test suite: `node scripts/run-tests.mjs` (or `node --test tests/*.test.mjs`).
+- "Run Harness Radar"
+- "Give me a weekly catch-up on AI agent harnesses"
+
+The agent loads `SKILL.md` and runs the skill:
+
+1. plans the coverage window with `plan` (read-only);
+2. reads `config/watch-list.md`, honors each host's `robots.txt`, and fetches the public pages;
+3. extracts candidates and **judges each idea's value** (novelty or significance, usefulness, and strength of evidence — scored 0–2), tags aspects, status, sources and claim flags, and writes the candidate JSON described in `reference/output-contract.md`;
+4. runs `finalize`, which validates and merges candidates, applies the caps and value rubric, labels changes, renders the digest, writes the digest first, then advances the state through a temp-file rename, and finally rebuilds the seen-items list;
+5. reports the digest and seen-items paths, the shortlist, and any coverage notes.
+
+It writes three local files to the output directory (`--output-dir` when given, otherwise `HARNESS_RADAR_DIR` when set and non-empty, otherwise `$HOME/.local/share/harness-radar`): `harness-radar-YYYY-MM-DD.md`, `seen-items.md`, `harness-radar-state.json`. Runs are user-invoked only; nothing runs on a schedule. There is no publish, upload, or remote path; no private notes field is stored; no HTML deliverable is emitted; and the skill never installs, executes, or modifies anything it reports on.
+
+The skill's scripts run on Node.js 18+ (standard library only, no packages). The agent harness must provide web fetch and search for the fetching and judgement steps; `plan` and `finalize` alone cannot produce a digest without them.
 
 ## Use cases
 
-Seven short walkthroughs of typical use. Run all commands from the skill directory; each run writes only to the resolved local output directory (`HARNESS_RADAR_DIR` when set, otherwise `~/.local/share/harness-radar`).
+Seven short walkthroughs of typical use. Each starts when the user asks the agent to run Harness Radar; the skill does the planning, fetching, value judgement, candidate building and finalizing, and writes only to the resolved local output directory (`HARNESS_RADAR_DIR` when set, otherwise `~/.local/share/harness-radar`).
 
 ### 1. Weekly catch-up
 
-The user invokes the tracker roughly once a week.
+The user invokes the tracker roughly once a week by asking the agent to run Harness Radar.
 
-```sh
-node scripts/harness-radar.mjs plan
-node scripts/harness-radar.mjs finalize --candidates <candidates.json>
-```
-
-On a first run (or short history) `plan` shows the 7-day recent lookback and `finalize` produces a digest whose shortlist appears before the full item list, with every item linking its sources. On the next weekly run the window starts at the last successful run date, unchanged items are not repeated, new items are labelled `[new]`, and “What’s shifting” still states the insufficient-history sentence until the minimum history is met.
+On a first run (or short history) the planned window uses the 7-day recent lookback and the digest has its shortlist before the full item list, with every item linking its sources. On the next weekly run the window starts at the last successful run date, unchanged items are not repeated, new items are labelled `[new]`, and “What’s shifting” still states the insufficient-history sentence until the minimum history is met.
 
 ### 2. Return after a gap
 
-After a longer absence, the user runs `plan` and sees the last-run boundary and cap before finalizing.
+After a longer gap, ask the agent for a catch-up; the skill's planning step sees the last-run boundary and cap before it fetches and finalizes.
 
-```sh
-node scripts/harness-radar.mjs plan
-node scripts/harness-radar.mjs finalize --candidates <candidates.json>
-```
-
-When the gap exceeds the 28-day lookback cap, `plan` reports `capped: true` with the 28-day window start and an `uncoveredInterval`, and the digest states the applied 28-day cap and the earlier uncovered interval in the window line and coverage note. A quiet run still writes the digest (`No notable change found.`), advances the last-run date, and keeps existing history for “What’s shifting”; once minimum history has been met, that direction section uses existing history only and never reverts to the insufficient-history sentence.
+When the gap exceeds the 28-day lookback cap, the planned window is capped at 28 days with an uncovered interval, and the digest states the applied 28-day cap and the earlier uncovered interval in the window line and coverage note. A quiet run still writes the digest (`No notable change found.`), advances the last-run date, and keeps existing history for “What’s shifting”; once minimum history has been met, that direction section uses existing history only and never reverts to the insufficient-history sentence.
 
 ### 3. Watch-list update
 
-The user adds a harness, documentation page, release feed, or third-party marketplace to `config/watch-list.md` (columns `entry`, `harness`, `pages`, `note`).
+The user adds a harness, documentation page, release feed, or third-party marketplace to `config/watch-list.md` (columns `entry`, `harness`, `pages`, `note`) and asks the agent for the next run.
 
-```sh
-node scripts/harness-radar.mjs plan
-node scripts/harness-radar.mjs finalize --candidates <candidates.json>
-```
-
-The next run includes the new source with no code or design change: the coverage note lists it among the sources checked (and reports it as skipped/failed if it cannot be read), and items from it can be reported and shortlisted. Removing a row stops scanning it while its old seen items remain in the record. `--watch-list <path>` and `--settings <path>` can point at alternate config files for a run.
+The next run includes the new source with no code or design change: the coverage note lists it among the sources checked (and reports it as skipped/failed if it cannot be read), and items from it can be reported and shortlisted. Removing a row stops scanning it while its old seen items remain in the record. (The skill's `finalize` step also accepts alternate config paths via `--watch-list` and `--settings`.)
 
 ### 4. Aspect check
 
-The user scans the item tags and the coverage note's aspect section to see which areas were represented.
-
-```sh
-node scripts/harness-radar.mjs finalize --candidates <candidates.json>
-```
+The user asks for a run and scans the item tags and the coverage note's aspect section to see which areas were represented.
 
 Every item entry shows its aspect tags from the fixed set (`[capabilities]`, `[extensibility]`, `[protocols]`, `[ecosystem]`), and the coverage note lists each of the four aspects with its full label and status `covered`, `partial`, or `missing`. In a run with capabilities, extensibility, and protocols items but no ecosystem item, those three aspects are `covered` and `Ecosystem and marketplaces` is `missing`; a gap, failed/restricted source, or cap marks affected aspects `partial` and never claims `covered` beyond a cap.
 
 ### 5. Follow-up
 
-The user wants to know when a previously seen idea progresses.
-
-```sh
-node scripts/harness-radar.mjs finalize --candidates <candidates.json>
-```
+The user wants to know when a previously seen idea progresses and asks for the next run.
 
 When a previously seen item changes from `announced` to `shipped`, the digest reports it with `[status: shipped] [follow-up]` rather than `[new]`, and the state's compact event history and `seen-items.md` gain a second event (date, status, change label, sources) while keeping the first-seen date.
 
 ### 6. Progress check
 
-After at least three successful runs spanning at least 14 days from the earliest recorded successful run date, the user reads “What’s shifting”.
-
-```sh
-node scripts/harness-radar.mjs plan
-node scripts/harness-radar.mjs finalize --candidates <candidates.json>
-```
+After at least three successful runs spanning at least 14 days from the earliest recorded successful run date, the user asks for a run and reads “What’s shifting”.
 
 With the minimum history met, the section carries at most five evidence-linked statements, each a trajectory (for example announced then shipped, including in another watch-list entry) or recurring theme, rendered with `[confidence: <label> — <n> independent source(s)]` and links to its tracked items and sources. With minimum history but no supported trajectory or theme it states `No supported trajectory or recurring theme found.`; conflicting history is reported with low confidence or omitted.
 
 ### 7. Seen-item lookup
 
 The user reads `seen-items.md` in the output directory to recall an item reported earlier.
-
-```sh
-cat "$HARNESS_RADAR_DIR/seen-items.md"
-```
 
 It is a simple Markdown list readable without the digest or network: each entry shows first-seen and last-seen dates, current status, change label, aspect tags, source links marked `[primary]`/`[secondary]`, and its compact event history. It is rebuilt from the local state on every successful run.
 
@@ -184,6 +160,7 @@ Output digests, the seen-items list, and state are written to the resolved outpu
 
 ## Limitations
 
+- **Agent harness required:** `plan` and `finalize` are the deterministic core only; they do not fetch pages or judge value. A complete run needs an agent harness (or a human) to produce the candidate JSON.
 - **Offline digest, online fetch:** the digest is self-contained plain Markdown readable offline; network access is needed only at run time to fetch public pages. No HTML view or catalogue UI is produced.
 - **Local only:** state, history, digests, and seen-items lists stay in the local output directory; there is no publish or upload path, and no private notes are stored. Only public, unauthenticated pages are in scope.
 - **Caps, gaps, and retries:** scanning follows at most 5 links per configured source, examines at most 40 items per run, reports at most 40 items with a shortlist of at most 5, and bounds lookback to 28 days. The digest discloses every applied cap, any uncovered gap, and the unexamined or unreported remainder. Failed, unreadable, restricted, or auth-required sources are skipped and listed in the coverage note, are never bypassed, and are retried next run; other sources continue. A failed source does not lose items reported by other sources.
@@ -192,6 +169,10 @@ Output digests, the seen-items list, and state are written to the resolved outpu
 - **No fit assessment, no prediction:** ideas are judged on novelty/significance, usefulness, and evidence, not on popularity, mention volume, announcement activity, or fit with any setup. The "What's shifting" section is limited to evidence-linked trajectories and recurring themes with confidence labels; it never forecasts or speculates, states insufficient history when fewer than 3 successful runs spanning at least 14 days exist, and states when no supported trajectory or theme was found.
 - **Manual operation:** runs are user-invoked only; the weekly rhythm is a suggested default, not a scheduler or reminder. The watch list and defaults are editable, and source failures are expected operational events that may require occasional watch-list maintenance.
 - **Public information and storage assumptions:** watch-listed pages vary in structure and availability; value judgement uses public information and carries some subjectivity (made inspectable through the rubric and required rationale); local persistent storage is assumed available between runs.
+
+## Development
+
+Maintainers can run the test suite with `node scripts/run-tests.mjs` (or `node --test tests/*.test.mjs`).
 
 ## License
 
