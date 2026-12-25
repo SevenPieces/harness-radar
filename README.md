@@ -123,7 +123,7 @@ It is a simple Markdown list readable without the digest or network: each entry 
 
 Configuration is limited to two editable Markdown tables; editing them takes effect on the next run without code or design change.
 
-- `config/watch-list.md` — columns `entry`, `harness`, `pages`, `note`. Each `pages` cell names one or more public page URLs separated by `, `. The starter list covers DeepSeek/DSH, Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot, Cline, Roo Code, Aider, OpenHands, Goose, OpenClaw, and Hermes with their public official documentation, changelog/release pages, and official plugin/skill catalogs or registries, plus third-party marketplaces and registries for MCP tools, plugins, and agent skills (`mcp.so`, HOL Registry, Glama, Agensi).
+- `config/watch-list.md` — columns `entry`, `harness`, `pages`, `note`. Each `pages` cell names one or more public page URLs separated by `, `. The starter list covers DeepSeek/DSH, Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot, Cline, Roo Code, Aider, OpenHands, Goose, OpenClaw, and Hermes with their public official documentation, changelog/release pages, and official plugin/skill catalogs or registries, plus third-party marketplaces and registries for MCP tools, plugins, and agent skills (`mcp.so`, HOL Registry, Glama, Agensi, DSH Plugin Store).
 - `config/settings.md` — columns `key`, `value`, `note`, with these defaults:
 
   | key | value |
