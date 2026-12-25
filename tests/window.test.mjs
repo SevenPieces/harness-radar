@@ -105,7 +105,7 @@ test('long gap discloses applied cap and uncovered interval', () => {
   );
 });
 
-test('resolveCaps maps settings defaults', () => {
+test('resolveCaps maps configured settings values', () => {
   assert.deepEqual(resolveCaps(SETTINGS), {
     linksPerSource: 5,
     examinedItemsPerRun: 40,
