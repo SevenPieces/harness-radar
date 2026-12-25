@@ -187,16 +187,16 @@ test('plan prints coverage window and applied caps as JSON and writes nothing', 
         directionStatementCap: json.caps.directionStatementCap,
       },
       {
-        linksPerSource: 5,
-        examinedItemsPerRun: 40,
-        fullItemCap: 40,
+        linksPerSource: 8,
+        examinedItemsPerRun: 160,
+        fullItemCap: 60,
         shortlistSize: 5,
         directionStatementCap: 5,
       },
       'plan JSON applied caps must come from the configured settings defaults',
     );
     assert.equal(json.settings.timezone, 'Asia/Shanghai');
-    assert.equal(json.settings.links_per_source, 5);
+    assert.equal(json.settings.links_per_source, 8);
     assert.equal(json.settings.min_history_runs, 3);
     assert.equal(json.settings.min_history_days, 14);
 

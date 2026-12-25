@@ -173,7 +173,7 @@ test('scans each configured source once', () => {
   }
 });
 
-test('follows at most five links per source by default', () => {
+test('follows at most the fixture five-link cap per source', () => {
   const sourceUrl = 'https://a.example.com/releases';
   const linkUrls = Array.from({ length: 8 }, (_, i) => `https://a.example.com/releases/item-${i + 1}`);
   const links = linkUrls.map((url, i) => link(url, dateForIndex(i)));
@@ -183,7 +183,7 @@ test('follows at most five links per source by default', () => {
 
   const scan = boundedScan({ watchList, pages, settings: SETTINGS, robotsByUrl });
   const examinedUrls = urlsOf(scan.examined);
-  assert.equal(examinedUrls.length, 5, 'at most five links may be followed per source by default');
+  assert.equal(examinedUrls.length, 5, 'at most five links may be followed per source with the fixture cap');
   assert.ok(
     examinedUrls.every((u) => linkUrls.includes(u)),
     'examined items must be links from the configured source',
@@ -244,7 +244,7 @@ test('orders dated content newest-first', () => {
   );
 });
 
-test('stops at forty examined items and names the unexamined remainder', () => {
+test('stops at the fixture cap of forty examined items and names the unexamined remainder', () => {
   const sourceCount = 9;
   const linksPer = 5;
   const watchList = [];
@@ -271,7 +271,7 @@ test('stops at forty examined items and names the unexamined remainder', () => {
 
   const scan = boundedScan({ watchList, pages, settings: SETTINGS, robotsByUrl });
   const examinedUrls = urlsOf(scan.examined);
-  assert.equal(examinedUrls.length, 40, 'examined items must stop at the default cap of 40');
+  assert.equal(examinedUrls.length, 40, 'examined items must stop at the fixture cap of 40');
   assert.equal(scan.unexamined.count, 5, 'the five items cut by the cap must be counted');
   const unexaminedUrls = asArray(scan.unexamined?.urls);
   assert.equal(unexaminedUrls.length, 5, 'the unexamined remainder must be named by URL');

@@ -61,7 +61,7 @@ function compareRanked(a, b) {
   return a.index - b.index;
 }
 
-export function judgeValue(items, { shortlistSize = 5, fullItemCap = 40 } = {}) {
+export function judgeValue(items, { shortlistSize = 5, fullItemCap = 60 } = {}) {
   const list = Array.isArray(items) ? items : [];
   const omitted = [];
   const eligible = [];
@@ -76,7 +76,7 @@ export function judgeValue(items, { shortlistSize = 5, fullItemCap = 40 } = {}) 
 
   eligible.sort(compareRanked);
 
-  const fullCap = Number.isFinite(Number(fullItemCap)) ? Math.max(0, Number(fullItemCap)) : 40;
+  const fullCap = Number.isFinite(Number(fullItemCap)) ? Math.max(0, Number(fullItemCap)) : 60;
   const shortCap = Number.isFinite(Number(shortlistSize)) ? Math.max(0, Number(shortlistSize)) : 5;
 
   const reported = eligible.slice(0, fullCap).map((entry) => entry.item);

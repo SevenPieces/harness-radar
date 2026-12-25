@@ -191,7 +191,7 @@ test('shortlist has at most five items above the full list with ties by evidence
   assert.ok(reported.includes('Item i7'), 'the full list still includes all reportable items');
 });
 
-test('full item list is bounded at 40 by default', () => {
+test('full item list is bounded by the configured full item cap', () => {
   const items = Array.from({ length: 45 }, (_, i) => {
     const even = i % 2 === 0;
     return makeItem(`n${String(i).padStart(2, '0')}`, {
@@ -202,7 +202,7 @@ test('full item list is bounded at 40 by default', () => {
   });
   const result = judgeValue(items, CAPS);
   const reported = titlesOf(result.reported);
-  assert.equal(reported.length, 40, 'full item list must be bounded at 40 by default');
+  assert.equal(reported.length, 40, 'full item list must be bounded at the fixture cap of 40');
   assert.equal(new Set(reported).size, 40, 'reported items must not be duplicated');
   const cut = [...titlesOf(result.omitted), ...titlesOf(result.unreported)];
   assert.equal(cut.length, 5, 'the five items beyond the full-list cap must be accounted for');
@@ -226,4 +226,19 @@ test('full item list is bounded at 40 by default', () => {
   );
   assert.equal(titlesOf(small.shortlist).length, 2, 'shortlistSize setting bounds the shortlist');
   assert.equal(allReturnedTitles(small).length >= 5, true);
+});
+
+test('full item list defaults to the 60 item cap without an explicit cap', () => {
+  const items = Array.from({ length: 65 }, (_, i) => {
+    const even = i % 2 === 0;
+    return makeItem(`d${String(i).padStart(2, '0')}`, {
+      novelty: even ? 2 : 1,
+      usefulness: 2,
+      evidence: even ? 1 : 2,
+    });
+  });
+  const result = judgeValue(items);
+  assert.equal(titlesOf(result.reported).length, 60, 'the default full item cap is 60');
+  assert.equal(titlesOf(result.shortlist).length, 5, 'the default shortlist cap is 5');
+  assert.equal(titlesOf(result.unreported).length, 5, 'items beyond the default cap are unreported');
 });

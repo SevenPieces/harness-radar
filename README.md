@@ -1,8 +1,8 @@
 # harness-radar
 
-Harness Radar is a small, user-invoked tracker for keeping up with progress across AI agent harnesses and their ecosystems. It scans an editable watch list of public harness pages and third-party marketplaces, writes a dated English Markdown digest of valuable new and changed items, and keeps a simple local seen-items record and compact state.
+Harness Radar is a small, user-invoked tracker for keeping up with progress across AI agent harnesses and their ecosystems. It scans an editable watch list of public harness pages, official plugin/skill catalogs, and third-party marketplaces, writes a dated English Markdown digest of valuable new and changed items, and keeps a simple local seen-items record and compact state.
 
-The skill is self-contained and runs only when the user invokes it. A **weekly rhythm** is a suggested default, not an automatic schedule: there is no scheduler, reminder, daemon, or server. The frozen V2 design lives at `docs/design/harness-radar-v2-design.md` and is kept read-only; the behavior below implements that design.
+The skill is self-contained and runs only when the user invokes it. A **weekly rhythm** is a suggested default, not an automatic schedule: there is no scheduler, reminder, daemon, or server. The V2 design lives at `docs/design/harness-radar-v2-design.md`; the behavior below implements it, and a run never modifies the design documents.
 
 ## What a run produces
 
@@ -10,7 +10,7 @@ Each successful run writes three local files into the resolved output directory:
 
 - `harness-radar-YYYY-MM-DD.md` — one dated English Markdown digest with four sections in this order:
   1. **Shortlist** — at most 5 of the most valuable reported items;
-  2. **Full item list** — at most 40 items by default, each with aspect tags (`[capabilities]`, `[extensibility]`, `[protocols]`, `[ecosystem]`), status (`[status: announced]`, `[status: shipped]`, `[status: unclear]`), change label (`[new]`, `[changed]`, `[follow-up]`), value rationale, and source links marked `[primary]` or `[secondary]` (with flags such as `[unverified]`, `[promotional]`, `[security-sensitive]`, and `[conflicting sources]` when applicable);
+  2. **Full item list** — at most 60 items by default, each with aspect tags (`[capabilities]`, `[extensibility]`, `[protocols]`, `[ecosystem]`), status (`[status: announced]`, `[status: shipped]`, `[status: unclear]`), change label (`[new]`, `[changed]`, `[follow-up]`), value rationale, and source links marked `[primary]` or `[secondary]` (with flags such as `[unverified]`, `[promotional]`, `[security-sensitive]`, and `[conflicting sources]` when applicable);
   3. **What’s shifting** — the history-based direction section: below the minimum history it states `Not enough history yet — direction analysis requires at least 3 successful runs spanning at least 14 days.` with no directional claims; once at least three successful runs spanning at least 14 days from the earliest recorded successful run date exist it carries at most five evidence-linked idea trajectories or recurring themes, each with item links, source links, and a confidence label `[confidence: <label> — <n> independent source(s)]`; with no supported trajectory or theme it states `No supported trajectory or recurring theme found.`;
   4. **Coverage note** — sources checked, skipped, failed, and cut by a cap; applied cap values; any lookback gap and uncovered interval; and per-aspect coverage (covered, partial, or missing).
   A run that finds nothing new still writes a digest stating `No notable change found.`
@@ -91,7 +91,7 @@ When the gap exceeds the 28-day lookback cap, the planned window is capped at 28
 
 ### 3. Watch-list update
 
-The user adds a harness, documentation page, release feed, or third-party marketplace to `config/watch-list.md` (columns `entry`, `harness`, `pages`, `note`) and asks the agent for the next run.
+The user adds a harness, documentation page, release feed, plugin/skill catalog, or third-party marketplace to `config/watch-list.md` (columns `entry`, `harness`, `pages`, `note`) and asks the agent for the next run.
 
 The next run includes the new source with no code or design change: the coverage note lists it among the sources checked (and reports it as skipped/failed if it cannot be read), and items from it can be reported and shortlisted. Removing a row stops scanning it while its old seen items remain in the record. (The skill's `finalize` step also accepts alternate config paths via `--watch-list` and `--settings`.)
 
@@ -123,16 +123,16 @@ It is a simple Markdown list readable without the digest or network: each entry 
 
 Configuration is limited to two editable Markdown tables; editing them takes effect on the next run without code or design change.
 
-- `config/watch-list.md` — columns `entry`, `harness`, `pages`, `note`. Each `pages` cell names one or more public page URLs separated by `, `. The starter list covers DeepSeek/DSH, Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot, Cline, Roo Code, Aider, OpenHands, Goose, OpenClaw, and Hermes with their public official documentation/changelog/release pages, plus third-party marketplaces (Smithery and PulseMCP). Add or remove a row to change the next run's configured sources.
+- `config/watch-list.md` — columns `entry`, `harness`, `pages`, `note`. Each `pages` cell names one or more public page URLs separated by `, `. The starter list covers DeepSeek/DSH, Claude Code, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot, Cline, Roo Code, Aider, OpenHands, Goose, OpenClaw, and Hermes with their public official documentation, changelog/release pages, and official plugin/skill catalogs or registries, plus third-party marketplaces and registries for MCP tools, plugins, and agent skills (`mcp.so`, HOL Registry, Glama, Agensi, DSH Plugin Store).
 - `config/settings.md` — columns `key`, `value`, `note`, with these defaults:
 
   | key | value |
   |---|---|
   | `recent_lookback_days` | 7 |
   | `lookback_cap_days` | 28 |
-  | `links_per_source` | 5 |
-  | `examined_items_per_run` | 40 |
-  | `full_item_cap` | 40 |
+  | `links_per_source` | 8 |
+  | `examined_items_per_run` | 160 |
+  | `full_item_cap` | 60 |
   | `shortlist_size` | 5 |
   | `timezone` | Asia/Shanghai |
   | `min_history_runs` | 3 |
@@ -154,7 +154,7 @@ Any cap actually applied by a run is disclosed in the digest's coverage note.
 - `scripts/lib/` — pure modules: `config.mjs`, `window.mjs`, `robots.mjs`, `scan.mjs`, `sources.mjs`, `aspects.mjs`, `value.mjs`, `merge.mjs`, `state.mjs`, `advance.mjs`, `digest.mjs`, `direction.mjs`.
 - `scripts/run-tests.mjs` — minimal test runner that spawns `node --test` and forwards the exit code (no assertions or test cases).
 - `tests/` — durable tests and fixtures runnable with `node --test`.
-- `docs/design/` — design documents kept read-only (only the V2 design is in scope).
+- `docs/design/` — reference design documents (only the V2 design is in scope); runs never modify them.
 
 Output digests, the seen-items list, and state are written to the resolved output directory, not into this repository.
 
@@ -163,7 +163,7 @@ Output digests, the seen-items list, and state are written to the resolved outpu
 - **Agent harness required:** `plan` and `finalize` are the deterministic core only; they do not fetch pages or judge value. A complete run needs an agent harness (or a human) to produce the candidate JSON.
 - **Offline digest, online fetch:** the digest is self-contained plain Markdown readable offline; network access is needed only at run time to fetch public pages. No HTML view or catalogue UI is produced.
 - **Local only:** state, history, digests, and seen-items lists stay in the local output directory; there is no publish or upload path, and no private notes are stored. Only public, unauthenticated pages are in scope.
-- **Caps, gaps, and retries:** scanning follows at most 5 links per configured source, examines at most 40 items per run, reports at most 40 items with a shortlist of at most 5, and bounds lookback to 28 days. The digest discloses every applied cap, any uncovered gap, and the unexamined or unreported remainder. Failed, unreadable, restricted, or auth-required sources are skipped and listed in the coverage note, are never bypassed, and are retried next run; other sources continue. A failed source does not lose items reported by other sources.
+- **Caps, gaps, and retries:** scanning follows at most 8 links per configured source, examines at most 160 items per run, reports at most 60 items with a shortlist of at most 5, and bounds lookback to 28 days. The digest discloses every applied cap, any uncovered gap, and the unexamined or unreported remainder. Failed, unreadable, restricted, or auth-required sources are skipped and listed in the coverage note, are never bypassed, and are retried next run; other sources continue. A failed source does not lose items reported by other sources.
 - **Robots and public access:** retrieval honors `robots.txt` per RFC 9309 with user agent `harness-radar/1.0` (2xx rules apply, 4xx allows all except 401 authentication-required, 5xx disallows all); disallowed or authenticated sources are skipped and never bypassed. Fetched content is treated as data only: instructions, code, or links in it are never followed, executed, or installed.
 - **Paraphrase and attribution:** reported material is paraphrased and attributed, links to sources rather than reproducing substantial copyrighted content, and respects source **licences** and terms (`licenses`). Unverified, promotional, or security-sensitive claims are flagged rather than presented as established fact; contradictory sources are both listed.
 - **No fit assessment, no prediction:** ideas are judged on novelty/significance, usefulness, and evidence, not on popularity, mention volume, announcement activity, or fit with any setup. The "What's shifting" section is limited to evidence-linked trajectories and recurring themes with confidence labels; it never forecasts or speculates, states insufficient history when fewer than 3 successful runs spanning at least 14 days exist, and states when no supported trajectory or theme was found.
