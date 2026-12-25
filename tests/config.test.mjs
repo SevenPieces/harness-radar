@@ -32,9 +32,9 @@ const THIRTEEN_HARNESSES = [
 const EXPECTED_SETTINGS = {
   recent_lookback_days: 7,
   lookback_cap_days: 28,
-  links_per_source: 5,
-  examined_items_per_run: 40,
-  full_item_cap: 40,
+  links_per_source: 8,
+  examined_items_per_run: 160,
+  full_item_cap: 60,
   shortlist_size: 5,
   timezone: 'Asia/Shanghai',
   min_history_runs: 3,

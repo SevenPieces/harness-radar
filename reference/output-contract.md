@@ -27,7 +27,7 @@ It then carries four level-two sections in this exact order, using these exact h
 3. `## What’s shifting`
 4. `## Coverage note`
 
-The shortlist holds at most five of the most valuable reported items and appears above the full item list. The full item list holds at most 40 reported items by default. Both lists use the same inclusion criteria. Unchanged items are not repeated in the digest.
+The shortlist holds at most five of the most valuable reported items and appears above the full item list. The full item list holds at most 60 reported items by default. Both lists use the same inclusion criteria. Unchanged items are not repeated in the digest.
 
 When the run finds nothing new (no reported items), the `## Full item list` section states exactly:
 

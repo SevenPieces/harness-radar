@@ -5,9 +5,9 @@ const DAY_MS = 86400000;
 
 export function resolveCaps(settings = {}) {
   return {
-    linksPerSource: Number(settings.links_per_source ?? 5),
-    examinedItemsPerRun: Number(settings.examined_items_per_run ?? 40),
-    fullItemCap: Number(settings.full_item_cap ?? 40),
+    linksPerSource: Number(settings.links_per_source ?? 8),
+    examinedItemsPerRun: Number(settings.examined_items_per_run ?? 160),
+    fullItemCap: Number(settings.full_item_cap ?? 60),
     shortlistSize: Number(settings.shortlist_size ?? 5),
     directionStatementCap: Number(settings.direction_statement_cap ?? 5),
   };
