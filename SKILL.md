@@ -1,7 +1,7 @@
 ---
 name: harness-radar
-description: User-invoked tracker for progress across AI agent harnesses and their ecosystems. Scans an editable watch list of public harness pages and third-party marketplaces, writes a dated English Markdown digest of valuable new and changed items with aspect tags and a coverage note, and keeps a local seen-items record and compact state. Use when the user asks for a catch-up on harness progress, new harness capabilities, plugins, skills, tools, protocols, marketplace additions, or a weekly harness radar digest.
-whenToUse: When the user asks to run Harness Radar, catch up on AI agent harnesses and their ecosystems, check what changed across a watch list of harness documentation, changelogs, release pages or marketplaces, or revisit previously seen harness items. Runs only on user invocation; a weekly rhythm is a suggested default.
+description: User-invoked tracker for progress across AI agent harnesses and their ecosystems. Scans an editable watch list of public harness pages, official plugin/skill catalogs, and third-party marketplaces, writes a dated English Markdown digest of valuable new and changed items with aspect tags and a coverage note, and keeps a local seen-items record and compact state. Use when the user asks for a catch-up on harness progress, new harness capabilities, plugins, skills, tools, protocols, marketplace additions, or a weekly harness radar digest.
+whenToUse: When the user asks to run Harness Radar, catch up on AI agent harnesses and their ecosystems, check what changed across a watch list of harness documentation, changelogs, release pages, plugin/skill catalogs or marketplaces, or revisit previously seen harness items. Runs only on user invocation; a weekly rhythm is a suggested default.
 ---
 
 # Harness Radar

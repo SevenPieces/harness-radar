@@ -154,7 +154,7 @@ Any cap actually applied by a run is disclosed in the digest's coverage note.
 - `scripts/lib/` — pure modules: `config.mjs`, `window.mjs`, `robots.mjs`, `scan.mjs`, `sources.mjs`, `aspects.mjs`, `value.mjs`, `merge.mjs`, `state.mjs`, `advance.mjs`, `digest.mjs`, `direction.mjs`.
 - `scripts/run-tests.mjs` — minimal test runner that spawns `node --test` and forwards the exit code (no assertions or test cases).
 - `tests/` — durable tests and fixtures runnable with `node --test`.
-- `docs/design/` — design documents kept read-only (only the V2 design is in scope).
+- `docs/design/` — reference design documents (only the V2 design is in scope); runs never modify them.
 
 Output digests, the seen-items list, and state are written to the resolved output directory, not into this repository.
 
